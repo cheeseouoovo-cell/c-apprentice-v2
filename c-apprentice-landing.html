@@ -1,0 +1,479 @@
+
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C Apprentice — 從心驚膽顫的檢查，到深層信任的對話</title>
+  <style>
+    /* 1. 綁定「人文雜誌 (editorial-monocle)」色板與字體 */
+    :root {
+      --bg:      oklch(97% 0.012 80);
+      --surface: oklch(99% 0.005 80);
+      --fg:      oklch(20% 0.02 60);
+      --muted:   oklch(48% 0.015 60);
+      --border:  oklch(89% 0.012 80);
+      --accent:  oklch(58% 0.16 35);
+
+      --font-display: 'Iowan Old Style', 'Charter', Georgia, serif;
+      --font-body:    -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --font-mono:    ui-monospace, 'IBM Plex Mono', 'JetBrains Mono', Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 佈局原則：大量留白、無陰影、無圓角 (Posture cue) */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    section {
+      padding: 100px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    /* Masthead */
+    nav.masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 32px 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    nav.masthead a {
+      color: var(--fg);
+      text-decoration: none;
+      margin-left: 32px;
+      transition: color 0.2s;
+    }
+
+    nav.masthead a:hover {
+      color: var(--accent);
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      text-transform: none;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 160px 0 120px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(56px, 10vw, 112px);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+      margin: 0 0 32px;
+    }
+
+    .hero p {
+      font-family: var(--font-display);
+      font-size: 26px;
+      color: var(--muted);
+      max-width: 700px;
+      margin: 0 auto;
+      font-style: italic;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-accent-block {
+      width: 1px;
+      height: 100px;
+      background: var(--accent);
+      margin: 64px auto 0;
+    }
+
+    /* Founder Story - Editorial Style */
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 100px;
+      align-items: start;
+    }
+
+    .story-content h2 {
+      font-family: var(--font-display);
+      font-size: 48px;
+      line-height: 1.05;
+      margin-bottom: 40px;
+      letter-spacing: -0.03em;
+    }
+
+    .story-content p {
+      font-size: 19px;
+      color: var(--fg);
+      margin-bottom: 28px;
+      max-width: 60ch;
+      text-wrap: pretty;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    /* Audience Section */
+    .audience {
+      background: var(--surface);
+    }
+
+    .audience-wrap {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .audience blockquote {
+      font-family: var(--font-display);
+      font-size: 32px;
+      line-height: 1.3;
+      margin: 0 0 40px;
+      font-style: italic;
+    }
+
+    .audience blockquote span {
+      color: var(--accent);
+    }
+
+    /* Service Cards */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+    }
+
+    .service-card {
+      padding: 40px;
+      border: 1px solid var(--border);
+      transition: border-color 0.3s;
+    }
+
+    .service-card:hover {
+      border-color: var(--accent);
+    }
+
+    .service-card h3 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      margin: 0 0 16px;
+    }
+
+    .service-card p {
+      font-size: 15px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Form Section */
+    .form-section {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .form-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .form-header h2 {
+      font-family: var(--font-display);
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 32px;
+    }
+
+    .form-group label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      font-size: 16px;
+      font-family: var(--font-body);
+      color: var(--fg);
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      background: var(--fg);
+      color: var(--bg);
+      border: none;
+      padding: 16px 32px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 24px;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: var(--accent);
+    }
+
+    /* Success State */
+    #success-message {
+      display: none;
+      text-align: center;
+      padding: 60px 0;
+    }
+
+    #success-message h2 {
+      font-family: var(--font-display);
+      font-size: 32px;
+      margin-bottom: 24px;
+    }
+
+    #success-message p {
+      font-size: 18px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* Footer */
+    footer {
+      padding: 60px 0;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .story-grid, .services-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero h1 { font-size: 48px; }
+    }
+
+    /* Editorial Flourish */
+    .drop-cap::first-letter {
+      float: left;
+      font-family: var(--font-display);
+      font-size: 84px;
+      line-height: 0.8;
+      padding: 8px 12px 0 0;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <nav class="masthead">
+      <div class="logo">C Apprentice</div>
+      <div>
+        <a href="#story">起源</a>
+        <a href="#services">服務</a>
+        <a href="#join">預約對話</a>
+      </div>
+    </nav>
+  </div>
+
+  <section class="hero" data-od-id="hero">
+    <div class="container">
+      <span class="kicker">Opening Announcement</span>
+      <h1>C Apprentice</h1>
+      <p>從心驚膽顫的檢查，到深層信任的對話。</p>
+      <div class="hero-accent-block"></div>
+    </div>
+  </section>
+
+  <section id="story" class="story" data-od-id="story">
+    <div class="container">
+      <div class="story-grid">
+        <div class="story-content">
+          <span class="kicker">Founder's Note</span>
+          <h2>識破幻覺的技術，<br>是為了守護人類的品味。</h2>
+          <p class="drop-cap">創辦人具備資工第一性原理的深厚背景，能直視 AI 邏輯底層的幻覺錯誤。在程式碼變得極度廉價、生成內容鋪天蓋地的時代，我們發現真正的價值不再於「產出」，而是在於「識破」與「校準」。</p>
+          <p>我們建立了一套自動化的監控系統，將資工底層的邏輯檢驗，轉化為專業人士的「邏輯監護環境」。這不是替代你的思考，而是為你的思考提供一個安全的屏障。</p>
+        </div>
+        <div style="background: var(--surface); height: 100%; min-height: 400px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border);">
+          <div style="text-align: center; padding: 40px;">
+            <div style="font-family: var(--font-display); font-size: 64px; color: var(--accent); opacity: 0.2; margin-bottom: 20px;">0101</div>
+            <div style="font-family: var(--font-mono); font-size: 13px; color: var(--muted);">Logic Calibration Engine v1.0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="audience" data-od-id="audience">
+    <div class="container">
+      <div class="audience-wrap">
+        <span class="kicker">The Problem</span>
+        <blockquote class="typography-hierarchy-editorial">
+          當前的專業人士，一天有 <span>80% 的時間</span>花在心驚膽顫地檢查 AI 的錯誤，而非發揮專業創造力。
+        </blockquote>
+        <p style="color: var(--muted); max-width: 600px; margin: 0 auto;">我們專為律師、會計師、醫師等「非技術領域」的專家服務。讓你從機率性的輸出中解脫，重獲對工具的深層信任。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="services" data-od-id="services">
+    <div class="container">
+      <span class="kicker">Core Services</span>
+      <h2 style="font-family: var(--font-display); font-size: 32px; margin-bottom: 48px;">我們的監護方式</h2>
+      <div class="services-grid">
+        <div class="service-card" data-od-id="service-1">
+          <h3>邏輯監護操作台</h3>
+          <p>內建「學徒提問」機制的專業工具。當涉及核心邏輯，系統會主動發起引導式對話，確保成果具備專業品味。</p>
+        </div>
+        <div class="service-card" data-od-id="service-2">
+          <h3>自動化循環機制</h3>
+          <p>瑣碎的格式與基礎錯誤會在背景被默默修復。這位謹慎的學徒會在不干擾你的情況下，守護每一處細節。</p>
+        </div>
+        <div class="service-card" data-od-id="service-3">
+          <h3>品味校準服務</h3>
+          <p>我們能將專家的「品味」轉化為 AI 可讀取的評測指標。讓你的專業標準，成為 AI 演進的唯一校準線。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="join" class="form-section" data-od-id="form">
+    <div class="container">
+      <div id="form-content">
+        <div class="form-header">
+          <span class="kicker">Get in Touch</span>
+          <h2>預約一場關於信任的對話</h2>
+          <p style="color: var(--muted);">請告訴我們你的困擾，學徒已準備好隨時待命。</p>
+        </div>
+        <form id="enroll-form">
+          <div class="form-group">
+            <label for="name">您的姓名 / 職稱</label>
+            <input type="text" id="name" required placeholder="例如：林律師">
+          </div>
+          <div class="form-group">
+            <label for="email">聯絡信箱</label>
+            <input type="email" id="email" required placeholder="name@firm.com">
+          </div>
+          <div class="form-group">
+            <label for="problem">目前與 AI 協作最擔心的問題？</label>
+            <textarea id="problem" rows="3" required placeholder="例如：擔心 AI 生成的法條引用有誤，或是邏輯前後不一致..."></textarea>
+          </div>
+          <button type="submit">送出預約</button>
+        </form>
+      </div>
+
+      <div id="success-message">
+        <div style="font-size: 48px; margin-bottom: 24px;">✦</div>
+        <h2>預約已送達</h2>
+        <p>「感謝您的信任。我已經收到了您的問題，現在正開始分析其中的邏輯脈絡。<br>請稍候，我會帶著思考後的建議，與您聯繫。」</p>
+        <p style="font-size: 14px; margin-top: 40px; color: var(--accent);">— C Apprentice 敬上</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 C Apprentice. Calibrating Taste, One Logic at a Time.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('enroll-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const formData = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        problem: document.getElementById('problem').value
+      };
+
+      const submitButton = this.querySelector('button[type="submit"]');
+      const originalText = submitButton.textContent;
+      submitButton.disabled = true;
+      submitButton.textContent = '傳送中...';
+
+      fetch('http://localhost:3001/api/enroll', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          document.getElementById('form-content').style.display = 'none';
+          document.getElementById('success-message').style.display = 'block';
+          localStorage.setItem('c_apprentice_submitted', 'true');
+        } else {
+          alert('提交失敗，請稍後再試。');
+          submitButton.disabled = false;
+          submitButton.textContent = originalText;
+        }
+      })
+      .catch((error) => {
+        console.error('Error:', error);
+        alert('連線失敗，請確認後端伺服器是否已啟動。');
+        submitButton.disabled = false;
+        submitButton.textContent = originalText;
+      });
+    });
+
+    // Simple scroll reveal for the accent block
+    window.addEventListener('scroll', function() {
+      const block = document.querySelector('.hero-accent-block');
+      const scrollPos = window.scrollY;
+      block.style.height = (100 + scrollPos * 0.1) + 'px';
+    });
+  </script>
+</body>
+</html>

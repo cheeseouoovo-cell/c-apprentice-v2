@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C Apprentice — 正式營運：為專業人士守護邏輯與品味</title>
+  <style>
+    :root {
+      --bg:      oklch(97% 0.012 80);
+      --surface: oklch(99% 0.005 80);
+      --fg:      oklch(20% 0.02 60);
+      --muted:   oklch(48% 0.015 60);
+      --border:  oklch(89% 0.012 80);
+      --accent:  oklch(58% 0.16 35);
+
+      --font-display: 'Iowan Old Style', 'Charter', Georgia, serif;
+      --font-body:    -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --font-mono:    ui-monospace, 'IBM Plex Mono', 'JetBrains Mono', Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    section {
+      padding: 100px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    nav.masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 32px 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    nav.masthead a {
+      color: var(--fg);
+      text-decoration: none;
+      margin-left: 32px;
+      transition: color 0.2s;
+    }
+
+    nav.masthead a:hover {
+      color: var(--accent);
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      text-transform: none;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 160px 0 120px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(56px, 10vw, 112px);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+      margin: 0 0 32px;
+    }
+
+    .hero p {
+      font-family: var(--font-display);
+      font-size: 26px;
+      color: var(--muted);
+      max-width: 700px;
+      margin: 0 auto;
+      font-style: italic;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-accent-block {
+      width: 1px;
+      height: 100px;
+      background: var(--accent);
+      margin: 64px auto 0;
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 100px;
+      align-items: start;
+    }
+
+    .story-content h2 {
+      font-family: var(--font-display);
+      font-size: 48px;
+      line-height: 1.05;
+      margin-bottom: 40px;
+      letter-spacing: -0.03em;
+    }
+
+    .story-content p {
+      font-size: 19px;
+      color: var(--fg);
+      margin-bottom: 28px;
+      max-width: 60ch;
+      text-wrap: pretty;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+    }
+
+    .service-card {
+      padding: 40px;
+      border: 1px solid var(--border);
+      transition: border-color 0.3s;
+    }
+
+    .service-card:hover {
+      border-color: var(--accent);
+    }
+
+    .service-card h3 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      margin: 0 0 16px;
+    }
+
+    .service-card p {
+      font-size: 15px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Tool UI */
+    #tool-section {
+      background: var(--surface);
+    }
+
+    .tool-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .question-box {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .question-box.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .question-text {
+      font-family: var(--font-display);
+      font-size: 32px;
+      margin-bottom: 40px;
+      line-height: 1.2;
+    }
+
+    .tool-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid var(--fg);
+      padding: 16px 0;
+      font-size: 24px;
+      font-family: var(--font-body);
+      outline: none;
+      margin-bottom: 40px;
+    }
+
+    .tool-controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 12px 24px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--fg);
+      color: var(--bg);
+      border: none;
+      padding: 12px 32px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .echo-box {
+      margin-top: 60px;
+      padding: 30px;
+      border-left: 2px solid var(--accent);
+      background: var(--bg);
+      font-style: italic;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* Final Spec Display */
+    #spec-output {
+      display: none;
+      white-space: pre-wrap;
+      background: white;
+      padding: 60px;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.6;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    /* Footer */
+    footer {
+      padding: 60px 0;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    .drop-cap::first-letter {
+      float: left;
+      font-family: var(--font-display);
+      font-size: 84px;
+      line-height: 0.8;
+      padding: 8px 12px 0 0;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <nav class="masthead">
+      <div class="logo">C Apprentice</div>
+      <div>
+        <a href="#story">經營理念</a>
+        <a href="#services">正式服務</a>
+        <a href="#tool">需求診斷</a>
+      </div>
+    </nav>
+  </div>
+
+  <section class="hero">
+    <div class="container">
+      <span class="kicker">Official Launch v2.0</span>
+      <h1>C Apprentice</h1>
+      <p>不只是交付結果，更是守護您的專業品味。</p>
+      <div class="hero-accent-block"></div>
+    </div>
+  </section>
+
+  <section id="story">
+    <div class="container">
+      <div class="story-grid">
+        <div class="story-content">
+          <span class="kicker">Our Philosophy</span>
+          <h2>從工具到學徒：<br>讓 AI 聽懂您的不可妥協。</h2>
+          <p class="drop-cap">在 C Apprentice，我們認為 AI 應如同一位謹慎的學徒。它不應只是被動地生成內容，而是要在動手之前，先確認您的邏輯邊界。我們正式營運的使命，是為每一位專家建立專屬的「邏輯監護環境」。</p>
+          <p>我們的團隊結合了資工第一性原理與對人文品味的堅持，協助律師、會計師與高階經理人，在享受自動化便利的同時，依然保有對最終產出 100% 的主控權。</p>
+        </div>
+        <div style="background: var(--surface); height: 100%; min-height: 400px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border);">
+          <div style="text-align: center; padding: 40px;">
+            <div style="font-family: var(--font-display); font-size: 64px; color: var(--accent); opacity: 0.2; margin-bottom: 20px;">v2.0</div>
+            <div style="font-family: var(--font-mono); font-size: 13px; color: var(--muted);">Taste Calibration Engine</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="container">
+      <span class="kicker">Services</span>
+      <h2 style="font-family: var(--font-display); font-size: 32px; margin-bottom: 48px;">專業營運服務範疇</h2>
+      <div class="services-grid">
+        <div class="service-card">
+          <h3>需求精確擷取</h3>
+          <p>透過引導式對話，將模糊的構想轉化為嚴謹的技術規格。確保專案起點就站在正確的邏輯地基上。</p>
+        </div>
+        <div class="service-card">
+          <h3>邏輯自動監護</h3>
+          <p>在背景運行的靜默檢查機制，能自動識破 AI 產出的「機率性錯誤」，為您的專業文件把關。</p>
+        </div>
+        <div class="service-card">
+          <h3>品味代碼化</h3>
+          <p>將您的主觀美感與判斷力，轉化為客觀的評測指標。讓 AI 學徒隨時都能對準您的心智模型。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tool" id="tool-section">
+    <div class="container">
+      <div class="tool-container">
+        <div id="intro-step" class="question-box active">
+          <span class="kicker">Digital Intake</span>
+          <h2 class="question-text">啟動您的專屬需求診斷</h2>
+          <p style="margin-bottom: 40px; color: var(--muted);">為了精準服務，學徒需要先聽聽您的想法。這是一個 5-7 題的引導流程，您隨時可以跳題或退出。</p>
+          <button class="btn-primary" onclick="nextQuestion(1)">開始診斷</button>
+        </div>
+
+        <!-- Q1 -->
+        <div id="q1" class="question-box">
+          <span class="kicker">Question 1 / 6</span>
+          <h2 class="question-text">請問我們該如何稱呼您？</h2>
+          <input type="text" id="ans-q1" class="tool-input" placeholder="例如：林律師">
+          <div class="tool-controls">
+            <button class="btn-secondary" onclick="exitTool()">暫時退出</button>
+            <button class="btn-primary" onclick="nextQuestion(2)">下一題</button>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div id="q2" class="question-box">
+          <span class="kicker">Question 2 / 6</span>
+          <h2 class="question-text">有沒有絕對不能踩的「紅線」？</h2>
+          <input type="text" id="ans-q2" class="tool-input" placeholder="例如：絕對不能引用過時的法律條文...">
+          <div class="tool-controls">
+            <button class="btn-secondary" onclick="nextQuestion(3, true)">跳過此題</button>
+            <button class="btn-primary" onclick="nextQuestion(3)">下一題</button>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div id="q3" class="question-box">
+          <span class="kicker">Question 3 / 6</span>
+          <h2 class="question-text">您的「北極星目標」是什麼？</h2>
+          <input type="text" id="ans-q3" class="tool-input" placeholder="例如：在三分鐘內完成第一版合約草稿...">
+          <div class="tool-controls">
+            <button class="btn-secondary" onclick="nextQuestion(4, true)">跳過此題</button>
+            <button class="btn-primary" onclick="nextQuestion(4)">下一題</button>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div id="q4" class="question-box">
+          <span class="kicker">Question 4 / 6</span>
+          <h2 class="question-text">目前哪個環節讓您覺得最「卡」？</h2>
+          <input type="text" id="ans-q4" class="tool-input" placeholder="例如：檢查 AI 生成的邏輯謬誤最花時間...">
+          <div class="tool-controls">
+            <button class="btn-secondary" onclick="nextQuestion(5, true)">跳過此題</button>
+            <button class="btn-primary" onclick="nextQuestion(5)">下一題</button>
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div id="q5" class="question-box">
+          <span class="kicker">Question 5 / 6</span>
+          <h2 class="question-text">您理想中的工具長什麼樣子？</h2>
+          <input type="text" id="ans-q5" class="tool-input" placeholder="例如：一個極簡的編輯器，側邊有邏輯警示燈...">
+          <div class="tool-controls">
+            <button class="btn-secondary" onclick="nextQuestion(6, true)">跳過此題</button>
+            <button class="btn-primary" onclick="nextQuestion(6)">最後一題</button>
+          </div>
+        </div>
+
+        <!-- Q6 -->
+        <div id="q6" class="question-box">
+          <span class="kicker">Question 6 / 6</span>
+          <h2 class="question-text">最後，工具要能讀取什麼？產出什麼？</h2>
+          <input type="text" id="ans-q6" class="tool-input" placeholder="例如：讀取 PDF 判決書，產出重點摘要...">
+          
+          <div id="echo-area" class="echo-box">
+            <!-- JS dynamic content -->
+          </div>
+
+          <div class="tool-controls">
+            <button class="btn-secondary" onclick="generateSpec(true)">直接生成規格書</button>
+            <button class="btn-primary" onclick="generateSpec()">完成診斷</button>
+          </div>
+        </div>
+
+        <!-- Result -->
+        <div id="result-step" class="question-box">
+          <span class="kicker">Output Generated</span>
+          <h2 class="question-text">您的需求規格書已備妥</h2>
+          <p style="margin-bottom: 24px;">這是根據您的回答所初步生成的「意圖核心」。</p>
+          <div id="spec-output"></div>
+          <div style="display: flex; gap: 16px; margin-top: 32px;">
+            <button class="btn-primary" style="flex: 1;" onclick="window.print()">列印 / 另存 PDF</button>
+            <button class="btn-primary" style="flex: 1; background: var(--accent);" onclick="window.downloadMarkdown()">下載 Markdown</button>
+          </div>
+          <button class="btn-secondary" style="margin-top: 16px;" onclick="location.reload()">重新開始</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 C Apprentice. Calibrating Taste, One Logic at a Time.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    // --- Firebase Initialization ---
+    // NOTE: 老闆，請將下方的 firebaseConfig 替換為您在 Firebase Console 取得的實際金鑰。
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // --- Core Logic ---
+    let answers = {
+      q1: '', q2: '', q3: '', q4: '', q5: '', q6: ''
+    };
+
+    const templatePath = 'assets/customer-spec-template.md';
+    let lastGeneratedMd = '';
+
+    window.nextQuestion = function(num, skipped = false) {
+      const prevNum = num - 1;
+      if (prevNum >= 1) {
+        const input = document.getElementById(`ans-q${prevNum}`);
+        answers[`q${prevNum}`] = skipped ? '（訪客未提供）' : (input.value.trim() || '（訪客未提供）');
+      }
+
+      document.querySelectorAll('.question-box').forEach(box => box.classList.remove('active'));
+      const targetId = (num === 1) ? 'q1' : `q${num}`;
+      document.getElementById(targetId).classList.add('active');
+
+      if (num === 6) {
+        updateEcho();
+      }
+    }
+
+    function updateEcho() {
+      const echo = document.getElementById('echo-area');
+      echo.innerHTML = `「好的，${answers.q1}。我們觀察到您的目標是『${answers.q3}』，而目前最讓您感到困擾的是『${answers.q4}』。學徒了解了，最後請告訴我們 I/O 的具體需求...」`;
+    }
+
+    window.exitTool = function() {
+      if (confirm('確定要退出診斷嗎？目前的填答將不會保留。')) {
+        location.reload();
+      }
+    }
+
+    window.generateSpec = async function(skippedLast = false) {
+      if (!skippedLast) {
+        answers.q6 = document.getElementById('ans-q6').value.trim() || '（訪客未提供）';
+      } else {
+        answers.q6 = '（訪客未提供）';
+      }
+
+      try {
+        const response = await fetch(templatePath);
+        let template = await response.text();
+
+        const finalMd = template
+          .replace('{{客戶名}}', answers.q1)
+          .replace('{{策略紅線}}', answers.q2)
+          .replace('{{北極星目標}}', answers.q3)
+          .replace('{{核心痛點}}', answers.q4)
+          .replace('{{品味描述}}', answers.q5)
+          .replace('{{感測器與執行器}}', answers.q6)
+          .replace('{{預算}}', '待議')
+          .replace('{{時程}}', '待議')
+          .replace('{{服務範圍建議}}', '根據初步診斷，建議優先處理「邏輯監護」環節，以緩解核心痛點。');
+
+        lastGeneratedMd = finalMd;
+
+        // UI update
+        document.querySelectorAll('.question-box').forEach(box => box.classList.remove('active'));
+        document.getElementById('result-step').classList.add('active');
+        const output = document.getElementById('spec-output');
+        output.textContent = finalMd;
+        output.style.display = 'block';
+
+        // Firestore Write
+        saveToFirestore(answers, finalMd);
+
+      } catch (err) {
+        console.error(err);
+        alert('生成失敗，請確認模板檔案是否存在。');
+      }
+    }
+
+    async function saveToFirestore(ans, md) {
+      try {
+        await addDoc(collection(db, "prospects"), {
+          metadata: {
+            createdAt: serverTimestamp(),
+            userAgent: navigator.userAgent,
+            source: "v2.0-web-intake"
+          },
+          answers: ans,
+          generatedSpec: md,
+          leadName: ans.q1
+        });
+        console.log("Success: Data synced to Firestore.");
+      } catch (e) {
+        console.error("Error adding document: ", e);
+      }
+    }
+
+    window.downloadMarkdown = function() {
+      if (!lastGeneratedMd) return;
+      const blob = new Blob([lastGeneratedMd], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `C-Apprentice-Spec-${answers.q1 || 'v2'}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>

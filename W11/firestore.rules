@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /prospects/{prospect} {
+      allow create: if true; // 允許訪客提交診斷結果
+      allow read, update, delete: if false; // 禁止外部讀取，僅供內部管理
+    }
+  }
+}

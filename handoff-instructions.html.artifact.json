@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "README_HANDOFF.md",
+  "entry": "handoff-instructions.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-05-17T07:22:28.520Z",
+  "updatedAt": "2026-05-17T07:22:28.530Z",
+  "sourceSkillId": "blog-post",
+  "designSystemId": "default",
+  "metadata": {
+    "identifier": "handoff-instructions",
+    "artifactType": "text/markdown",
+    "inferred": false
+  }
+}
